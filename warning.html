@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEURO-FLUX LAB · SYSTEM WARNING</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+  :root {
+    --red: #ff2020;
+    --red-dim: #cc1010;
+    --red-glow: rgba(255,32,32,0.4);
+    --orange: #ff6a00;
+    --bg: #0a0000;
+    --bg2: #150000;
+    --text: #ffcccc;
+    --mono: 'Share Tech Mono', monospace;
+    --head: 'Orbitron', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.15) 2px,
+      rgba(0,0,0,0.15) 4px
+    );
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  /* Radial red glow bg */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at 50% 40%, rgba(180,0,0,0.25) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* FLICKER animation */
+  @keyframes flicker {
+    0%,100%{opacity:1} 92%{opacity:1} 93%{opacity:0.4} 94%{opacity:1} 97%{opacity:0.7} 98%{opacity:1}
+  }
+  @keyframes pulse-red {
+    0%,100%{box-shadow:0 0 20px var(--red-glow), inset 0 0 20px rgba(255,0,0,0.05)}
+    50%{box-shadow:0 0 50px var(--red-glow), inset 0 0 40px rgba(255,0,0,0.15)}
+  }
+  @keyframes blink {
+    0%,100%{opacity:1} 50%{opacity:0}
+  }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)}
+    10%{transform:translateX(-4px)}
+    20%{transform:translateX(4px)}
+    30%{transform:translateX(-3px)}
+    40%{transform:translateX(3px)}
+    50%{transform:translateX(-2px)}
+    60%{transform:translateX(2px)}
+    70%{transform:translateX(-1px)}
+  }
+  @keyframes countdown {
+    from{stroke-dashoffset:0} to{stroke-dashoffset:283}
+  }
+  @keyframes slidein {
+    from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)}
+  }
+  @keyframes glitch {
+    0%{clip-path:inset(0 0 98% 0)} 5%{clip-path:inset(30% 0 50% 0)} 10%{clip-path:inset(80% 0 5% 0)}
+    15%{clip-path:inset(0 0 0 0)} 100%{clip-path:inset(0 0 0 0)}
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 20px;
+    animation: flicker 8s infinite;
+  }
+
+  /* WARNING ICON */
+  .warning-icon-wrap {
+    text-align: center;
+    padding: 30px 0 10px;
+    animation: slidein 0.6s ease both;
+  }
+  .warning-triangle {
+    display: inline-block;
+    width: 100px; height: 90px;
+    position: relative;
+  }
+  .warning-triangle svg {
+    filter: drop-shadow(0 0 20px var(--orange)) drop-shadow(0 0 40px rgba(255,106,0,0.5));
+    animation: pulse-red 1.5s ease-in-out infinite;
+  }
+
+  /* HEADER */
+  .lab-header {
+    text-align: center;
+    letter-spacing: 0.3em;
+    font-size: 0.65rem;
+    color: rgba(255,100,100,0.6);
+    padding: 10px 0 4px;
+    animation: slidein 0.7s ease both;
+  }
+
+  /* MAIN BOX */
+  .alert-box {
+    border: 2px solid var(--red);
+    border-radius: 4px;
+    margin: 16px 0;
+    padding: 0;
+    position: relative;
+    animation: pulse-red 2s ease-in-out infinite, slidein 0.8s ease both;
+    background: rgba(20,0,0,0.8);
+  }
+  .corner-mark {
+    position: absolute;
+    width: 32px; height: 32px;
+    border-color: var(--orange);
+    border-style: solid;
+    border-width: 0;
+  }
+  .corner-mark.tl{top:-2px;left:-2px;border-top-width:4px;border-left-width:4px;}
+  .corner-mark.tr{top:-2px;right:-2px;border-top-width:4px;border-right-width:4px;}
+  .corner-mark.bl{bottom:-2px;left:-2px;border-bottom-width:4px;border-left-width:4px;}
+  .corner-mark.br{bottom:-2px;right:-2px;border-bottom-width:4px;border-right-width:4px;}
+
+  .hatch-bar {
+    background: repeating-linear-gradient(
+      45deg, var(--red-dim), var(--red-dim) 6px,
+      transparent 6px, transparent 14px
+    );
+    height: 22px;
+    opacity: 0.5;
+  }
+
+  .alert-inner {
+    padding: 28px 32px 32px;
+    text-align: center;
+  }
+
+  .system-warning-title {
+    font-family: var(--head);
+    font-size: clamp(3rem, 12vw, 6rem);
+    font-weight: 900;
+    color: var(--red);
+    line-height: 1;
+    letter-spacing: 0.05em;
+    text-shadow:
+      0 0 20px var(--red),
+      0 0 60px rgba(255,0,0,0.5),
+      0 0 100px rgba(255,0,0,0.2);
+    animation: shake 0.4s ease-in-out 1s both;
+  }
+
+  .code-red {
+    font-family: var(--head);
+    font-size: clamp(1.2rem, 4vw, 1.6rem);
+    letter-spacing: 0.25em;
+    color: var(--orange);
+    margin: 8px 0 24px;
+    text-shadow: 0 0 15px var(--orange);
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid rgba(255,32,32,0.3);
+    margin: 20px 0;
+  }
+
+  /* LOG LINES */
+  .log-block {
+    text-align: left;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,32,32,0.2);
+    border-radius: 4px;
+    padding: 16px 20px;
+    margin: 0 0 24px;
+    font-size: 0.82rem;
+    line-height: 2;
+    animation: slidein 1s ease both;
+  }
+  .log-line { display: flex; gap: 8px; }
+  .log-key { color: rgba(255,80,80,0.6); }
+  .log-label { color: rgba(255,180,180,0.7); min-width: 180px; }
+  .log-val { color: var(--red); font-weight: bold; }
+  .log-val.ok { color: #ff8800; }
+
+  /* MESSAGE */
+  .main-message {
+    font-size: clamp(0.9rem, 2.5vw, 1rem);
+    line-height: 2;
+    color: rgba(255,200,200,0.85);
+    margin-bottom: 20px;
+  }
+  .highlight { color: var(--orange); font-weight: bold; letter-spacing: 0.05em; }
+  .red-bold { color: var(--red); font-weight: bold; }
+
+  /* COMMAND */
+  .command-line {
+    font-family: var(--head);
+    font-size: clamp(1.1rem, 4vw, 1.5rem);
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.1em;
+    text-shadow: 0 0 20px rgba(255,255,255,0.3);
+    margin: 24px 0;
+    animation: blink 1.2s ease-in-out infinite;
+  }
+
+  /* TIMER */
+  .timer-box {
+    background: rgba(0,0,0,0.6);
+    border: 1px solid rgba(255,32,32,0.3);
+    border-radius: 4px;
+    padding: 16px;
+    margin-top: 8px;
+  }
+  .timer-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    color: rgba(255,80,80,0.5);
+    margin-bottom: 8px;
+  }
+  .timer-digits {
+    font-family: var(--head);
+    font-size: clamp(2rem, 10vw, 3.5rem);
+    font-weight: 900;
+    color: var(--red);
+    letter-spacing: 0.1em;
+    text-shadow: 0 0 30px var(--red);
+  }
+
+  /* FOOTER */
+  .footer-bar {
+    text-align: center;
+    padding: 16px 0 24px;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: rgba(255,50,50,0.35);
+    animation: slidein 1.2s ease both;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="warning-icon-wrap">
+    <div class="warning-triangle">
+      <svg width="100" height="90" viewBox="0 0 100 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="50,5 95,85 5,85" fill="#1a0000" stroke="#ff6a00" stroke-width="4"/>
+        <text x="50" y="70" text-anchor="middle" font-size="46" fill="#ff6a00" font-family="monospace" font-weight="bold">!</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="lab-header">NEURO-FLUX LAB &nbsp;·&nbsp; SYSTEM ALERT &nbsp;·&nbsp; 2097</div>
+
+  <div class="alert-box">
+    <div class="corner-mark tl"></div>
+    <div class="corner-mark tr"></div>
+    <div class="corner-mark bl"></div>
+    <div class="corner-mark br"></div>
+    <div class="hatch-bar"></div>
+
+    <div class="alert-inner">
+      <div class="system-warning-title">SYSTEM<br>WARNING</div>
+      <div class="code-red">⚠ &nbsp; CODE RED &nbsp; ⚠</div>
+
+      <hr class="divider">
+
+      <div class="log-block">
+        <div class="log-line"><span class="log-key">&gt;</span><span class="log-label">scanning_behavior.log:</span><span class="log-val">ANOMALY DETECTED</span></div>
+        <div class="log-line"><span class="log-key">&gt;</span><span class="log-label">qr_scan_count:</span><span class="log-val ok">9 · status: EXCESSIVE</span></div>
+        <div class="log-line"><span class="log-key">&gt;</span><span class="log-label">dopamine_spike:</span><span class="log-val">+340% ABOVE THRESHOLD</span></div>
+        <div class="log-line"><span class="log-key">&gt;</span><span class="log-label">focus_level:</span><span class="log-val">CRITICAL LOW ▼</span></div>
+      </div>
+
+      <div class="main-message">
+        You have been <span class="highlight">scanning QR codes</span> instead of working.<br>
+        Our sensors confirm your focus has been compromised.<br>
+        The Dopamine Virus is <span class="red-bold">actively spreading.</span>
+      </div>
+
+      <div class="command-line">⬛ PUT THE PHONE DOWN. NOW. ⬛</div>
+
+      <div class="timer-box">
+        <div class="timer-label">TIME WASTED SCANNING</div>
+        <div class="timer-digits" id="timer">00:00</div>
+      </div>
+    </div>
+
+    <div class="hatch-bar"></div>
+  </div>
+
+  <div class="footer-bar">NEURO-FLUX LAB · DIVISION 2097 · UNAUTHORIZED ACCESS LOGGED · SESSION ID: <span id="sid"></span></div>
+</div>
+
+<script>
+  // Timer counts up
+  let s = 0;
+  const t = document.getElementById('timer');
+  setInterval(() => {
+    s++;
+    const m = String(Math.floor(s/60)).padStart(2,'0');
+    const sec = String(s%60).padStart(2,'0');
+    t.textContent = m + ':' + sec;
+  }, 1000);
+
+  // Random session ID
+  document.getElementById('sid').textContent = Math.random().toString(36).substr(2,10).toUpperCase();
+</script>
+</body>
+</html>
